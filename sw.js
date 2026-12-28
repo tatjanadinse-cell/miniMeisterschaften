@@ -1,1 +1,5 @@
-const C='minitt-v01';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./index.html','./manifest.json']))));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
+const CACHE='miniTT-offline-0411';
+const root=new URL('./',self.location.href);const url=x=>new URL(x,root).href;
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(['index.html','manifest.json','icon-192.png','icon-512.png'].map(x=>new Request(url(x),{cache:'reload'})));await c.put(root.href,(await c.match(url('index.html'))).clone());await self.skipWaiting();})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.startsWith(root.href))return;e.respondWith((async()=>{const c=await caches.open(CACHE);try{const res=await fetch(r);if(res.ok)await c.put(r,res.clone());return res;}catch(err){const cached=await c.match(r);if(cached)return cached;if(r.mode==='navigate'&&[root.href,url('index.html')].includes(r.url.split('?')[0]))return await c.match(url('index.html'));return new Response('Offline nicht verfügbar',{status:503});}})());});
