@@ -1,4 +1,4 @@
-const CACHE='miniTT-offline-0412';
+const CACHE='miniTT-offline-100';
 const root=new URL('./',self.location.href);const url=x=>new URL(x,root).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(['index.html','manifest.json','icon-192.png','icon-512.png'].map(x=>new Request(url(x),{cache:'reload'})));await c.put(root.href,(await c.match(url('index.html'))).clone());await self.skipWaiting();})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
